@@ -1,0 +1,896 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Harbor Villas (Demo) — Bali &amp; Phuket</title>
+<meta name="description" content="Harbor Villas (Demo): a sample villa brokerage website for Bali and Phuket. Sample project by Celestl.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400;1,500&family=Manrope:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ivory:#F5F1E8; --ink:#0F1F1D; --emerald:#0E2A24; --sand:#D9CBB0; --brass:#B08D57; --brass-l:#D4B47A; --muted:#3A4A47;
+  --ease:cubic-bezier(.76,0,.24,1); --pad:clamp(20px,5.5vw,80px);
+  --serif:'Cormorant Garamond',Georgia,serif; --sans:'Manrope',system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+html.lenis,html.lenis body{height:auto}
+.lenis.lenis-smooth{scroll-behavior:auto!important}
+.lenis.lenis-stopped{overflow:hidden}
+body{background:var(--ivory);color:var(--ink);font-family:var(--sans);font-size:17px;line-height:1.6;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+img,video{display:block;max-width:100%}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+a{color:inherit}
+.hidden{display:none!important}
+.serif{font-family:var(--serif)}
+.label{font-family:var(--sans);font-size:12px;font-weight:500;letter-spacing:.16em;text-transform:uppercase;line-height:1.3}
+.brass{color:var(--brass)} .dark .brass,.on-dark .brass{color:var(--brass-l)}
+.wrap{padding-left:var(--pad);padding-right:var(--pad)}
+.section{padding-top:clamp(72px,10vw,140px);padding-bottom:clamp(72px,10vw,140px)}
+.h-xl{font-family:var(--serif);font-weight:400;line-height:.92;letter-spacing:-.02em;font-size:clamp(46px,9vw,150px)}
+.h-lg{font-family:var(--serif);font-weight:400;line-height:1;letter-spacing:-.015em;font-size:clamp(36px,5.6vw,92px)}
+.h-md{font-family:var(--serif);font-weight:500;line-height:1.1;font-size:clamp(26px,2.6vw,40px)}
+.ital{font-style:italic;font-weight:300}
+.rule{border-top:1px solid rgba(15,31,29,.15)}
+.on-dark .rule,.dark .rule{border-color:rgba(245,241,232,.18)}
+
+/* split text */
+.w{display:inline-block;overflow:hidden;vertical-align:top;padding:.08em .04em .16em;margin:-.08em -.04em -.16em;white-space:nowrap}
+.ch{display:inline-block;will-change:transform}
+.fw{display:inline-block}
+
+/* buttons */
+.btn{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:0 32px;border:1px solid currentColor;border-radius:2px;overflow:hidden;text-decoration:none;isolation:isolate;transition:color .4s var(--ease),border-color .4s var(--ease)}
+.btn::before{content:"";position:absolute;inset:0;background:var(--brass);transform:scaleX(0);transform-origin:left;transition:transform .5s var(--ease);z-index:-1}
+.btn:hover::before,.btn:focus-visible::before{transform:scaleX(1)}
+.btn:hover,.btn:focus-visible{color:var(--ink);border-color:var(--brass)}
+.btn-solid{background:var(--ink);color:var(--ivory);border-color:var(--ink)}
+.btn-gold{background:var(--brass);color:var(--ink);border-color:var(--brass)}
+.btn-gold::before{background:var(--ivory)}
+.btn:focus-visible,.link:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible,button:focus-visible{outline:2px solid var(--brass);outline-offset:3px}
+.link{text-decoration:underline;text-underline-offset:5px}
+
+/* preloader */
+#preloader{position:fixed;inset:0;z-index:100;background:var(--emerald);color:var(--ivory);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;transition:transform .9s var(--ease);animation:plFallback .6s 4.5s forwards}
+#preloader.done{transform:translateY(-100%)}
+@keyframes plFallback{to{transform:translateY(-100%);visibility:hidden}}
+#preloader .pl-count{font-family:var(--serif);font-weight:300;font-size:clamp(80px,14vw,200px);line-height:1;font-variant-numeric:tabular-nums}
+#preloader .pl-bar{width:min(240px,50vw);height:1px;background:rgba(245,241,232,.2);overflow:hidden}
+#preloader .pl-bar i{display:block;height:100%;background:var(--brass);transform-origin:left;transform:scaleX(0)}
+#curtain{position:fixed;inset:0;z-index:90;background:var(--emerald);color:var(--ivory);display:none;align-items:center;justify-content:center;flex-direction:column;gap:14px}
+#curtain .line{width:120px;height:1px;background:var(--brass)}
+
+/* cursor */
+#cursor{position:fixed;left:0;top:0;z-index:95;pointer-events:none;display:none}
+body.has-cursor #cursor{display:block}
+#cursor .cur{position:absolute;left:0;top:0;width:96px;height:96px;margin:-48px 0 0 -48px;border-radius:50%;background:var(--ivory);color:var(--ink);display:flex;align-items:center;justify-content:center;transform:scale(.12);opacity:0;transition:transform .45s var(--ease),opacity .3s}
+#cursor.on .cur{transform:scale(1);opacity:1}
+#cursor span{font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase}
+
+/* nav */
+#nav{position:fixed;top:0;left:0;right:0;z-index:60;color:var(--ivory);transition:background-color .5s var(--ease),color .5s var(--ease),transform .5s var(--ease)}
+#nav .bar{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:18px var(--pad)}
+#nav.solid{background:var(--ivory);color:var(--ink);border-bottom:1px solid rgba(15,31,29,.12)}
+.brand{display:flex;align-items:center;gap:12px;text-decoration:none;font-family:var(--serif);font-size:26px;font-weight:500;letter-spacing:.02em;background:none;border:0;color:inherit}
+.tag{font-family:var(--sans);font-size:11px;letter-spacing:.16em;text-transform:uppercase;border:1px solid currentColor;padding:2px 8px;border-radius:2px}
+.nav-links{display:none;gap:30px;align-items:center}
+.nav-links a,.toggle button{padding:10px 4px;text-decoration:none;position:relative}
+.nav-links a::after{content:"";position:absolute;left:4px;right:4px;bottom:6px;height:1px;background:currentColor;transform:scaleX(0);transform-origin:left;transition:transform .4s var(--ease)}
+.nav-links a:hover::after{transform:scaleX(1)}
+.nav-right{display:none;align-items:center;gap:14px}
+.toggle{display:flex;align-items:center;gap:2px}
+.toggle button{opacity:.6;padding:10px 7px;min-height:44px}
+.toggle button[aria-pressed="true"]{opacity:1;text-decoration:underline;text-underline-offset:5px}
+.toggle.cur-t{border-left:1px solid currentColor;padding-left:12px}
+.menu-btn{width:46px;height:46px;border:1px solid currentColor;border-radius:2px;display:inline-flex;align-items:center;justify-content:center}
+@media(min-width:1024px){.nav-links,.nav-right{display:flex}.menu-btn{display:none}}
+#menu{position:fixed;inset:0;z-index:80;background:var(--emerald);color:var(--ivory);padding:18px var(--pad) 28px;display:flex;flex-direction:column;justify-content:space-between;opacity:0;transform:translateY(-16px);pointer-events:none;transition:opacity .45s var(--ease),transform .45s var(--ease);visibility:hidden}
+#menu.open{opacity:1;transform:none;pointer-events:auto;visibility:visible}
+#menu nav{display:flex;flex-direction:column;gap:6px}
+#menu nav a{font-family:var(--serif);font-size:clamp(40px,12vw,64px);line-height:1.15;text-decoration:none;border-bottom:1px solid rgba(245,241,232,.15);padding:6px 0}
+#menu .row{display:flex;align-items:center;justify-content:space-between;padding:8px 0}
+
+/* hero */
+.hero{position:relative;height:100vh;height:100svh;min-height:620px;background:var(--emerald);color:var(--ivory);overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end}
+.media-fill{position:absolute;inset:0;overflow:hidden;background:var(--emerald)}
+.media-fill img,.media-fill video{position:absolute;left:0;top:-6%;width:100%;height:112%;object-fit:cover}
+.hero .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(14,42,36,.38) 0%,rgba(14,42,36,.05) 38%,rgba(14,42,36,.72) 100%)}
+.hero-body{position:relative;z-index:2;padding:0 var(--pad)}
+.hero-title{margin:14px 0 clamp(18px,3vh,36px);font-family:var(--serif);font-size:clamp(40px,8.6vw,152px);line-height:.9;color:#fff}
+.hero-title .l1{display:block;font-weight:300;text-transform:uppercase;letter-spacing:.01em;will-change:transform}
+.hero-title .l2{display:block;font-style:italic;font-weight:400;color:var(--brass-l);padding-left:clamp(0px,12vw,200px);text-transform:none;letter-spacing:-.01em;will-change:transform}
+.hero-bar{position:relative;z-index:2;display:grid;grid-template-columns:1fr;gap:18px;padding:22px var(--pad) 26px;border-top:1px solid rgba(245,241,232,.25);background:rgba(14,42,36,.25);backdrop-filter:blur(6px)}
+.hero-bar .sub{max-width:34ch;font-size:16px}
+.hero-ctas{display:flex;flex-wrap:wrap;gap:12px}
+.hero-card{display:none;align-items:center;gap:14px;justify-self:end;text-align:left;border:1px solid rgba(245,241,232,.25);padding:8px 16px 8px 8px;border-radius:2px}
+.hero-card img{width:64px;height:64px;object-fit:cover}
+.hero-card b{font-family:var(--serif);font-weight:500;font-size:20px;display:block;line-height:1.1}
+.scroll-cue{position:absolute;z-index:2;right:var(--pad);top:50%;writing-mode:vertical-rl;opacity:.8;display:none}
+@media(min-width:1024px){.hero-bar{grid-template-columns:1.1fr 1.2fr 1fr;align-items:center}.hero-card{display:flex}.scroll-cue{display:block}}
+@media(max-width:1023px){.hero{padding-bottom:64px}.hero-bar .sub{font-size:15px}.btn{padding:0 22px}}
+
+/* marquee */
+.marquee{overflow:hidden;background:var(--ink);color:var(--ivory);padding:22px 0;border-bottom:1px solid rgba(245,241,232,.12)}
+.marquee .track{display:flex;width:max-content;animation:mq 38s linear infinite}
+.marquee span{font-family:var(--serif);font-style:italic;font-size:clamp(26px,3vw,44px);padding:0 28px;white-space:nowrap}
+.marquee span.sep{color:var(--brass-l);font-style:normal;padding:0}
+@keyframes mq{to{transform:translateX(-50%)}}
+
+/* statement */
+#statement{background:var(--ivory)}
+.statement{font-family:var(--serif);font-size:clamp(34px,6.4vw,104px);line-height:1.08;letter-spacing:-.02em;max-width:18em}
+.inline-img{display:inline-block;width:clamp(90px,13vw,210px);height:.72em;vertical-align:-.04em;margin:0 .12em;overflow:hidden;border-radius:999px;background:var(--sand)}
+.inline-img img{width:100%;height:100%;object-fit:cover}
+.facts{display:grid;grid-template-columns:repeat(2,1fr);margin-top:clamp(48px,7vw,96px);border-top:1px solid rgba(15,31,29,.15)}
+.facts div{padding:22px 0;border-bottom:1px solid rgba(15,31,29,.15)}
+.facts b{display:block;font-family:var(--serif);font-weight:400;font-size:clamp(44px,6vw,92px);line-height:1}
+@media(min-width:900px){.facts{grid-template-columns:repeat(4,1fr)}.facts div{border-bottom:0;border-right:1px solid rgba(15,31,29,.15);padding:28px 24px}.facts div:first-child{padding-left:0}.facts div:last-child{border-right:0}}
+
+/* listings: bento */
+#villas{background:var(--ivory);padding:clamp(72px,9vw,120px) 0 0;overflow:hidden}
+.big-title{white-space:nowrap;font-family:var(--serif);font-weight:300;font-size:clamp(64px,13vw,220px);line-height:.95;letter-spacing:-.03em;will-change:transform}
+.big-title em{font-weight:400;color:var(--brass)}
+.villas-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:16px;padding:0 var(--pad) 28px}
+.bento{display:grid;grid-template-columns:repeat(12,1fr);gap:8px;padding:0 8px 8px}
+.bcard{position:relative;grid-column:span 12;height:min(78vh,520px);overflow:hidden;background:var(--emerald);color:#fff;text-align:left;display:block;width:100%}
+.bcard .media-fill{background:var(--sand)}
+.bcard img{transition:filter .6s var(--ease)}
+.bcard:hover img{filter:brightness(1.08)}
+.bcard .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(14,42,36,.35) 0%,transparent 35%,rgba(14,42,36,.8) 100%)}
+.bcard .tl{position:absolute;left:clamp(18px,2.4vw,36px);top:clamp(18px,2.4vw,32px);right:90px}
+.bcard .bl{position:absolute;left:clamp(18px,2.4vw,36px);bottom:clamp(18px,2.4vw,32px);right:130px}
+.bcard .name{font-family:var(--serif);font-weight:400;font-size:clamp(34px,3.6vw,56px);line-height:1;margin:6px 0 12px;letter-spacing:-.01em}
+.bcard .meta{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:15px;opacity:.95}
+.bcard .meta small{display:block;font-size:11px;letter-spacing:.14em;text-transform:uppercase;opacity:.8}
+.bcard .enq{position:absolute;right:clamp(14px,2vw,30px);bottom:clamp(14px,2vw,30px);width:92px;height:92px;border-radius:50%;background:var(--ivory);color:var(--ink);display:flex;align-items:center;justify-content:center;text-align:center;transition:background-color .4s var(--ease),transform .4s var(--ease)}
+.bcard:hover .enq{background:var(--brass)}
+.bcard .num{position:absolute;right:clamp(18px,2.4vw,36px);top:clamp(14px,2vw,28px);font-family:var(--serif);font-size:22px;font-style:italic;opacity:.85}
+@media(min-width:1024px){
+  .bcard{height:clamp(480px,60vw,860px)}
+  .bcard:nth-child(1){grid-column:span 8;height:clamp(520px,50vw,720px)}
+  .bcard:nth-child(2){grid-column:span 4;height:clamp(520px,50vw,720px)}
+  .bcard:nth-child(3),.bcard:nth-child(4){grid-column:span 6;height:clamp(420px,39vw,560px)}
+  .bcard:nth-child(5){grid-column:span 4;height:clamp(520px,50vw,720px)}
+  .bcard:nth-child(6){grid-column:span 8;height:clamp(520px,50vw,720px)}
+}
+
+/* pinned film */
+#pinned{position:relative;background:var(--emerald);color:var(--ivory);overflow:hidden}
+#pinned-frame{position:relative;width:100%;height:78svh;overflow:hidden}
+#pinned-frame .media-fill{top:0;height:100%}
+#pinned-frame .shade{position:absolute;inset:0;background:rgba(14,42,36,.5)}
+.pin-text{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:16px;padding:0 var(--pad)}
+@media(min-width:1024px){#pinned{height:100vh}#pinned-frame{height:100vh;clip-path:inset(16% 24% 16% 24%)}}
+
+/* inside the villa */
+#inside{background:var(--ivory);overflow:hidden}
+#inside-track{display:flex;flex-direction:column}
+.in-intro{padding:clamp(72px,10vw,120px) var(--pad) 40px}
+.in-panel{position:relative;height:72svh;min-height:420px;overflow:hidden;color:#fff;background:var(--emerald);margin-top:8px}
+.in-panel .media-fill{top:0;height:100%}
+.in-panel .shade{position:absolute;inset:0;background:linear-gradient(180deg,transparent 30%,rgba(14,42,36,.85) 100%)}
+.in-panel .big-n{position:absolute;left:24px;top:8px;font-family:var(--serif);font-weight:300;font-size:clamp(120px,22vw,300px);line-height:1;opacity:.9}
+.in-panel .note{position:absolute;left:24px;right:24px;bottom:28px;max-width:38ch}
+.in-panel .note h3{font-family:var(--serif);font-weight:400;font-size:clamp(34px,3.4vw,52px);line-height:1;margin:6px 0 10px}
+@media(min-width:1024px){
+  #inside{height:100vh}
+  #inside-track{flex-direction:row;height:100vh;width:max-content}
+  .in-intro{width:38vw;flex:none;display:flex;flex-direction:column;justify-content:center;padding:0 5vw 0 var(--pad)}
+  .in-panel{width:46vw;height:100vh;flex:none;margin:0 0 0 8px}
+  .in-panel .note{left:36px;bottom:44px}
+}
+.compare{padding:clamp(72px,9vw,120px) var(--pad);background:var(--ivory)}
+.compare-grid{display:grid;gap:36px}
+@media(min-width:1024px){.compare-grid{grid-template-columns:8fr 4fr;gap:56px;align-items:start}}
+#ba{position:relative;aspect-ratio:3/2;overflow:hidden;background:var(--sand);user-select:none;touch-action:pan-y}
+#ba img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#ba .before{position:absolute;inset:0;clip-path:inset(0 50% 0 0)}
+#ba .handle{position:absolute;top:0;bottom:0;left:50%;width:2px;background:var(--brass);pointer-events:none}
+#ba .handle i{position:absolute;top:50%;left:50%;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;background:var(--ivory);border:1px solid var(--brass);display:flex;align-items:center;justify-content:center;font-style:normal;font-size:14px;color:var(--ink)}
+#ba input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:ew-resize;z-index:2}
+.notes div{padding:20px 0;border-bottom:1px solid rgba(15,31,29,.15)}
+.notes div:first-child{border-top:1px solid rgba(15,31,29,.15)}
+
+/* areas */
+#areas{display:flex;flex-direction:column;background:var(--ink);color:var(--ivory)}
+.area{position:relative;flex:1;min-height:60svh;overflow:hidden;display:block;text-align:left;width:100%;transition:flex .9s var(--ease)}
+.area .media-fill{top:0;height:100%}
+.area .shade{position:absolute;inset:0;background:rgba(14,42,36,.55);transition:background-color .6s var(--ease)}
+.area:hover .shade{background:rgba(14,42,36,.3)}
+.area .in{position:absolute;left:var(--pad);right:var(--pad);bottom:36px}
+.area h3{font-family:var(--serif);font-weight:300;font-size:clamp(80px,15vw,240px);line-height:.9;letter-spacing:-.03em}
+.area p{margin-top:12px;font-size:18px}
+@media(min-width:1024px){#areas{flex-direction:row;height:88vh}.area{min-height:0}.area:hover{flex:1.5}.area .in{left:36px;right:36px}}
+
+/* process */
+.steps{display:grid;border-top:1px solid rgba(15,31,29,.15)}
+.step{padding:34px 0;border-bottom:1px solid rgba(15,31,29,.15)}
+.step b{display:block;font-family:var(--serif);font-weight:300;font-size:clamp(80px,10vw,150px);line-height:1;color:var(--brass)}
+@media(min-width:1024px){.steps{grid-template-columns:repeat(3,1fr)}.step{border-bottom:0;border-right:1px solid rgba(15,31,29,.15);padding:40px 32px 40px 32px}.step:first-child{padding-left:0}.step:last-child{border-right:0}}
+
+/* team */
+.team{display:grid;gap:8px}
+.person img{width:100%;aspect-ratio:1/1;object-fit:cover;background:var(--sand)}
+.person .pimg{overflow:hidden;background:var(--sand)}
+@media(min-width:900px){.team{grid-template-columns:repeat(3,1fr);gap:24px}}
+
+/* quote */
+.quote{background:var(--emerald);color:var(--ivory);text-align:center}
+
+/* forms */
+.form{display:grid;gap:22px}
+.form .two{display:grid;gap:22px}
+@media(min-width:700px){.form .two{grid-template-columns:1fr 1fr}}
+.field{display:flex;flex-direction:column;gap:4px}
+.field input,.field select,.field textarea{width:100%;background:transparent;border:0;border-bottom:1px solid rgba(15,31,29,.35);padding:12px 0;font:inherit;color:inherit;border-radius:0;appearance:none;-webkit-appearance:none}
+.field select{background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);background-position:calc(100% - 12px) 55%,calc(100% - 7px) 55%;background-size:5px 5px;background-repeat:no-repeat;padding-right:24px}
+.field input:focus,.field select:focus,.field textarea:focus{border-bottom-color:var(--ink)}
+.field.err input{border-bottom-color:#BA1A1A}
+.errmsg{color:#BA1A1A;font-size:14px;display:none}
+.field.err .errmsg{display:block}
+.fstatus{color:var(--muted);display:none}
+.fstatus.show{display:block}
+.contact-grid{display:grid;gap:48px}
+@media(min-width:1024px){.contact-grid{grid-template-columns:5fr 7fr;gap:72px}}
+
+/* closing */
+#closing{position:relative;height:100vh;height:100svh;min-height:560px;display:flex;align-items:center;justify-content:center;text-align:center;color:#fff;overflow:hidden;background:var(--emerald)}
+#closing .shade{position:absolute;inset:0;background:rgba(14,42,36,.55)}
+#closing .in{position:relative;z-index:2;padding:0 var(--pad)}
+.h-close{font-family:var(--serif);font-weight:300;font-size:clamp(52px,11vw,180px);line-height:.92;letter-spacing:-.03em}
+.h-close em{color:var(--brass-l);font-weight:400}
+
+/* footer */
+footer{background:var(--ink);color:var(--ivory);padding:clamp(48px,6vw,80px) var(--pad) 28px;overflow:hidden}
+footer .links{display:flex;flex-wrap:wrap;gap:8px 28px;margin-bottom:36px}
+footer .links button{padding:8px 0;text-decoration:underline;text-underline-offset:5px}
+footer .meta{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px 24px;color:var(--sand);font-size:15px;padding-top:22px;border-top:1px solid rgba(245,241,232,.18)}
+.wordmark{font-family:var(--serif);font-weight:300;font-size:clamp(64px,17vw,300px);line-height:.85;letter-spacing:-.04em;white-space:nowrap;margin:0 0 28px -.04em}
+
+/* detail */
+.d-hero{position:relative;height:100vh;height:100svh;min-height:600px;color:#fff;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;background:var(--emerald)}
+.d-hero .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(14,42,36,.4),transparent 35%,rgba(14,42,36,.8))}
+.d-hero .in{position:relative;z-index:2;padding:0 var(--pad) clamp(28px,5vh,56px);display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:20px}
+.d-title{font-family:var(--serif);font-weight:300;font-size:clamp(48px,10.5vw,170px);line-height:.9;letter-spacing:-.03em}
+.d-title em{font-weight:400}
+.d-price{text-align:right}
+.d-price b{display:block;font-family:var(--serif);font-weight:400;font-size:clamp(32px,4vw,60px);line-height:1.05;color:var(--brass-l);font-variant-numeric:tabular-nums}
+.crumbs{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
+.crumbs button{text-decoration:underline;text-underline-offset:5px}
+.big-facts{display:grid;grid-template-columns:repeat(2,1fr);border-bottom:1px solid rgba(15,31,29,.15)}
+.big-facts div{padding:30px 0;border-top:1px solid rgba(15,31,29,.15)}
+.big-facts b{display:block;font-family:var(--serif);font-weight:300;font-size:clamp(60px,9vw,150px);line-height:1}
+@media(min-width:900px){.big-facts{grid-template-columns:repeat(4,1fr)}.big-facts div{border-top:0;padding:40px 24px;border-right:1px solid rgba(15,31,29,.15)}.big-facts div:first-child{padding-left:0}.big-facts div:last-child{border-right:0}}
+.mosaic{display:grid;gap:8px;padding:0 8px}
+.mosaic>div{overflow:hidden;position:relative;background:var(--sand);height:56vw;min-height:260px}
+.mosaic img{position:absolute;left:0;top:-8%;width:100%;height:116%;object-fit:cover}
+@media(min-width:900px){.mosaic{grid-template-columns:repeat(12,1fr)}.mosaic>div{height:42vw;max-height:620px}.mosaic>div:nth-child(1){grid-column:span 8;height:46vw;max-height:700px}.mosaic>div:nth-child(2){grid-column:span 4;height:46vw;max-height:700px}.mosaic>div:nth-child(3){grid-column:span 4}.mosaic>div:nth-child(4){grid-column:span 4}.mosaic>div:nth-child(5){grid-column:span 4}}
+.room{display:grid;gap:24px;align-items:center;padding:clamp(40px,6vw,88px) var(--pad)}
+.room .pic{overflow:hidden;position:relative;aspect-ratio:4/3;background:var(--sand)}
+.room .pic img{position:absolute;left:0;top:-8%;width:100%;height:116%;object-fit:cover}
+@media(min-width:900px){.room{grid-template-columns:1fr 1fr;gap:72px}.room:nth-of-type(even) .pic{order:2}}
+.detail-main{display:grid;gap:48px;padding:clamp(56px,8vw,120px) var(--pad)}
+@media(min-width:1024px){.detail-main{grid-template-columns:7fr 5fr;gap:72px;align-items:start}.aside{position:sticky;top:104px}}
+.aside{background:var(--sand);padding:clamp(22px,3vw,40px);border-top:2px solid var(--ink)}
+.amen{display:grid;gap:0 32px;margin-top:20px}
+.amen li{list-style:none;padding:12px 0;border-bottom:1px solid rgba(15,31,29,.15)}
+.amen li::before{content:"—";color:var(--brass);margin-right:10px}
+@media(min-width:600px){.amen{grid-template-columns:1fr 1fr}}
+.mapph{background:#E6DFD1;padding:clamp(24px,4vw,48px);margin-top:20px;min-height:260px;display:flex;flex-direction:column;justify-content:space-between;border:1px solid rgba(15,31,29,.12)}
+.similar{display:grid;gap:8px;padding:0 8px 8px}
+@media(min-width:900px){.similar{grid-template-columns:repeat(3,1fr)}.similar .bcard{height:clamp(380px,34vw,520px)}}
+.v404{min-height:100vh;display:flex;flex-direction:column;justify-content:center;padding:140px var(--pad) 80px}
+
+/* mobile bar */
+.mbar{position:fixed;left:0;right:0;bottom:0;z-index:55;background:var(--ivory);border-top:1px solid rgba(15,31,29,.15);padding:10px var(--pad);display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mbar .btn{min-height:46px;padding:0 12px}
+@media(min-width:1024px){.mbar{display:none}}
+
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}
+  .marquee .track{animation:none}
+  #preloader{display:none}
+}
+</style>
+<script>document.documentElement.classList.add('js')</script>
+</head>
+<body class="has-js">
+
+<div id="preloader" aria-hidden="true">
+  <div class="label" style="opacity:.7">Harbor Villas · Demo</div>
+  <div class="pl-count"><span id="pl-n">0</span></div>
+  <div class="pl-bar"><i id="pl-bar"></i></div>
+</div>
+<div id="curtain" aria-hidden="true"><div class="serif" style="font-size:44px;font-style:italic">Harbor Villas</div><div class="line"></div></div>
+<div id="cursor" aria-hidden="true"><div class="cur"><span></span></div></div>
+
+<!-- MOBILE MENU -->
+<div id="menu" role="dialog" aria-modal="true" aria-label="Menu">
+  <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid rgba(245,241,232,.15);padding-bottom:14px">
+    <span class="brand">Harbor Villas <span class="tag">Demo</span></span>
+    <button class="menu-btn" data-menu="close" aria-label="Close menu">✕</button>
+  </div>
+  <nav>
+    <a href="#villas" data-go="#villas" data-i18n="nav_villas">Villas</a>
+    <a href="#areas" data-go="#areas" data-i18n="nav_areas">Areas</a>
+    <a href="#about" data-go="#about" data-i18n="nav_about">About</a>
+    <a href="#contact" data-go="#contact" data-i18n="nav_contact">Contact</a>
+  </nav>
+  <div>
+    <div class="row"><span class="label brass">Language</span><span class="toggle" data-toggle="lang"><button class="label" data-lang="en" aria-pressed="true">EN</button><button class="label" data-lang="id" aria-pressed="false">ID</button></span></div>
+    <div class="row"><span class="label brass">Currency</span><span class="toggle" data-toggle="cur"><button class="label" data-cur="USD" aria-pressed="true">USD</button><button class="label" data-cur="THB" aria-pressed="false">THB</button><button class="label" data-cur="IDR" aria-pressed="false">IDR</button></span></div>
+    <a class="btn" data-wa href="#" target="_blank" rel="noopener noreferrer" style="width:100%;margin-top:12px"><span class="label" data-i18n="cta_whatsapp">Talk on WhatsApp</span></a>
+  </div>
+</div>
+
+<!-- NAV -->
+<header id="nav">
+  <div class="bar">
+    <button class="brand" data-go-view="home" aria-label="Harbor Villas home"><span id="brand-name">Harbor Villas</span><span class="tag" id="demo-tag">Demo</span></button>
+    <nav class="nav-links label" aria-label="Primary">
+      <a href="#villas" data-go="#villas" data-i18n="nav_villas">Villas</a>
+      <a href="#areas" data-go="#areas" data-i18n="nav_areas">Areas</a>
+      <a href="#about" data-go="#about" data-i18n="nav_about">About</a>
+      <a href="#contact" data-go="#contact" data-i18n="nav_contact">Contact</a>
+    </nav>
+    <div class="nav-right label">
+      <span class="toggle" data-toggle="lang" role="group" aria-label="Language"><button data-lang="en" aria-pressed="true">EN</button><button data-lang="id" aria-pressed="false">ID</button></span>
+      <span class="toggle cur-t" data-toggle="cur" role="group" aria-label="Currency"><button data-cur="USD" aria-pressed="true">USD</button><button data-cur="THB" aria-pressed="false">THB</button><button data-cur="IDR" aria-pressed="false">IDR</button></span>
+      <a class="btn magnetic" data-wa href="#" target="_blank" rel="noopener noreferrer" style="min-height:44px;padding:0 20px"><span>WhatsApp</span></a>
+    </div>
+    <button class="menu-btn" data-menu="open" aria-label="Open menu">☰</button>
+  </div>
+</header>
+
+<!-- ================= HOME ================= -->
+<div id="view-home">
+  <section class="hero" id="top">
+    <div class="media-fill" id="hero-media"><img class="hero-img" data-media="hero" alt="Cliffside tropical villa at sunset"></div>
+    <div class="shade"></div>
+    <div class="label scroll-cue">Scroll</div>
+    <div class="hero-body">
+      <p class="label hero-fade" style="color:var(--sand)" data-i18n="hero_label">Bali and Phuket</p>
+      <h1 class="hero-title" aria-label="Villas that open to the horizon">
+        <span class="l1 ht-1" data-split="chars" data-i18n="hero_line_1">Villas that open</span>
+        <span class="l2 ht-2" data-split="chars" data-i18n="hero_line_2">to the horizon</span>
+      </h1>
+    </div>
+    <div class="hero-bar">
+      <p class="sub hero-fade" data-i18n="hero_subtitle">Hand-picked sample villas for living and investing.</p>
+      <div class="hero-ctas hero-fade">
+        <a class="btn btn-gold magnetic" data-wa href="#" target="_blank" rel="noopener noreferrer"><span class="label" data-i18n="cta_whatsapp">Talk on WhatsApp</span></a>
+        <a class="btn magnetic" href="#villas" data-go="#villas"><span class="label" data-i18n="cta_properties">View properties</span></a>
+      </div>
+      <button class="hero-card hero-fade" id="hero-card" data-cursor="View" aria-label="Open featured villa"></button>
+    </div>
+  </section>
+
+  <div class="marquee" aria-hidden="true"><div class="track" id="marquee"></div></div>
+
+  <section id="statement" class="section wrap">
+    <p class="label brass" style="margin-bottom:28px" data-i18n="intro_label">A quieter way</p>
+    <p class="statement" id="statement-text" aria-label="We find villas that feel like a quiet morning by the sea.">We find villas <span class="inline-img"><img data-media="t_a" alt=""></span> that feel like <span class="inline-img"><img data-media="t_b" alt=""></span> a quiet morning by the sea.</p>
+    <div class="facts">
+      <div class="reveal"><b data-count="6">6</b><span class="label" data-i18n="fact_1">sample villas</span></div>
+      <div class="reveal" data-d=".08"><b data-count="2">2</b><span class="label" data-i18n="fact_2">islands</span></div>
+      <div class="reveal" data-d=".16"><b data-count="3">3</b><span class="label" data-i18n="fact_3">currencies</span></div>
+      <div class="reveal" data-d=".24"><b data-count="2">2</b><span class="label" data-i18n="fact_4">languages</span></div>
+    </div>
+  </section>
+
+  <section id="villas">
+    <div class="villas-head">
+      <div>
+        <p class="label brass" style="margin-bottom:10px" data-i18n="villas_label">Featured collection</p>
+        <p style="max-width:42ch;color:var(--muted)" data-i18n="villas_text">Six sample villas selected for coastal light, proportion and privacy. Prices are fictional.</p>
+      </div>
+      <p class="label brass">Sample price · <span id="rate-note">sample rate, not live</span></p>
+    </div>
+    <div style="overflow:hidden;padding:0 0 28px"><h2 class="big-title" id="villas-title"><span data-i18n="villas_heading">Selected</span> <em>Residences</em></h2></div>
+    <div class="bento" id="bento"></div>
+  </section>
+
+  <section id="pinned" aria-label="Architectural film">
+    <div id="pinned-frame">
+      <div class="media-fill" id="pinned-media"><img data-media="pinned" alt="Villa architecture in tropical light"></div>
+      <div class="shade"></div>
+      <div class="pin-text">
+        <span class="label" style="color:var(--sand)">Architectural film · concept still</span>
+        <h2 class="h-lg" style="max-width:14em">Built for tropical light and cross-breeze</h2>
+      </div>
+    </div>
+  </section>
+
+  <section id="inside" aria-label="Inside the villa">
+    <div id="inside-track">
+      <div class="in-intro">
+        <p class="label brass" style="margin-bottom:12px">Interior architecture</p>
+        <h2 class="h-lg">Inside the <span class="ital">villa</span></h2>
+        <p style="margin-top:22px;max-width:30ch;color:var(--muted)">Three rooms, three design ideas. Concept visualisation, sample content.</p>
+      </div>
+      <article class="in-panel"><div class="media-fill"><img data-media="living" alt="Living room concept"></div><div class="shade"></div><span class="big-n">01</span><div class="note"><span class="label" style="color:var(--brass-l)">Living</span><h3>Honed limestone and teak</h3><p>Limewashed walls, reclaimed Burmese teak and low linen seating framed for ocean sightlines.</p></div></article>
+      <article class="in-panel"><div class="media-fill"><img data-media="master" alt="Master suite concept"></div><div class="shade"></div><span class="big-n">02</span><div class="note"><span class="label" style="color:var(--brass-l)">Master suite</span><h3>Light that moves slowly</h3><p>Deep overhangs and operable timber louvers soften midday glare and keep the room cool.</p></div></article>
+      <article class="in-panel"><div class="media-fill"><img data-media="pool" alt="Pool deck concept"></div><div class="shade"></div><span class="big-n">03</span><div class="note"><span class="label" style="color:var(--brass-l)">Pool deck</span><h3>Water, stone and shade</h3><p>An infinity edge, a shaded dining terrace and planting that keeps the view quiet.</p></div></article>
+    </div>
+  </section>
+
+  <section class="compare">
+    <div class="compare-grid">
+      <div>
+        <div id="ba">
+          <img data-media="after" alt="Designed living room">
+          <div class="before"><img data-media="before" alt="Empty villa shell"></div>
+          <div class="handle"><i>↔</i></div>
+          <input type="range" min="0" max="100" value="50" aria-label="Compare empty shell and furnished room">
+        </div>
+        <div class="rule" style="display:flex;justify-content:space-between;gap:12px;padding-top:14px;margin-top:14px"><span class="label">Before: shell · After: furnished</span><span class="label brass">Concept visualisation</span></div>
+      </div>
+      <div class="reveal">
+        <p class="label brass" style="margin-bottom:10px">From shell to home</p>
+        <h2 class="h-lg" style="margin-bottom:28px">Drag to <span class="ital">furnish</span></h2>
+        <div class="notes">
+          <div><p class="label brass" style="margin-bottom:6px">01 · Materials</p><p>Honed limestone, reclaimed teak and limewashed walls.</p></div>
+          <div><p class="label brass" style="margin-bottom:6px">02 · Light</p><p>Deep overhangs and louvers soften midday glare.</p></div>
+          <div><p class="label brass" style="margin-bottom:6px">03 · Furniture</p><p>Low linen seating proportioned for ocean sightlines.</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="areas" aria-label="Areas">
+    <button class="area" data-go="#villas" data-cursor="Explore"><div class="media-fill"><img data-media="bali" alt="Bali villa"></div><div class="shade"></div><div class="in"><span class="label" style="color:var(--brass-l)">Indonesia</span><h3 data-split="chars" id="area-bali">Bali</h3><p>Canggu · Uluwatu · Ubud</p></div></button>
+    <button class="area" data-go="#villas" data-cursor="Explore"><div class="media-fill"><img data-media="phuket" alt="Phuket villa"></div><div class="shade"></div><div class="in"><span class="label" style="color:var(--brass-l)">Thailand</span><h3 data-split="chars" id="area-phuket">Phuket</h3><p>Kamala · Rawai · Bang Tao</p></div></button>
+  </section>
+
+  <section class="section wrap">
+    <p class="label brass" style="margin-bottom:12px" data-i18n="process_label">Process</p>
+    <h2 class="h-lg reveal" style="margin-bottom:48px"><span data-i18n="process_heading">How it works</span></h2>
+    <div class="steps">
+      <div class="step reveal"><b>01</b><h3 class="h-md" style="margin-bottom:8px">Tell us your brief</h3><p style="color:var(--muted)">Share your island, bedrooms and whether the villa is for living or yield.</p></div>
+      <div class="step reveal" data-d=".1"><b>02</b><h3 class="h-md" style="margin-bottom:8px">Shortlist and virtual tour</h3><p style="color:var(--muted)">Receive a focused dossier with plans and a guided walk-through.</p></div>
+      <div class="step reveal" data-d=".2"><b>03</b><h3 class="h-md" style="margin-bottom:8px">Visit and next steps</h3><p style="color:var(--muted)">Meet a local advisor for private viewings and legal introductions.</p></div>
+    </div>
+  </section>
+
+  <section id="about" class="section wrap rule">
+    <p class="label brass" style="margin-bottom:12px">Advisory team</p>
+    <h2 class="h-lg reveal" style="margin-bottom:48px">Local presence, <span class="ital">quiet counsel</span></h2>
+    <div class="team">
+      <article class="person reveal"><div class="pimg"><img data-media="t1" alt="Maya, sample profile"></div><div style="display:flex;justify-content:space-between;margin:16px 0 4px"><h3 class="h-md">Maya</h3><span class="label" style="color:var(--muted)">Sample profile</span></div><p class="label brass">Villa advisor</p></article>
+      <article class="person reveal" data-d=".1"><div class="pimg"><img data-media="t2" alt="Arif, sample profile"></div><div style="display:flex;justify-content:space-between;margin:16px 0 4px"><h3 class="h-md">Arif</h3><span class="label" style="color:var(--muted)">Sample profile</span></div><p class="label brass">Bali</p></article>
+      <article class="person reveal" data-d=".2"><div class="pimg"><img data-media="t3" alt="Nina, sample profile"></div><div style="display:flex;justify-content:space-between;margin:16px 0 4px"><h3 class="h-md">Nina</h3><span class="label" style="color:var(--muted)">Sample profile</span></div><p class="label brass">Phuket</p></article>
+    </div>
+  </section>
+
+  <section class="quote section wrap on-dark">
+    <span class="label" style="border:1px solid rgba(245,241,232,.25);padding:6px 12px;color:var(--sand)">Placeholder</span>
+    <blockquote class="h-lg reveal" style="max-width:16em;margin:28px auto 0">“Your client's real quote will appear here”</blockquote>
+  </section>
+
+  <section id="contact" class="section wrap">
+    <div class="contact-grid">
+      <div>
+        <p class="label brass" style="margin-bottom:12px">Private desk</p>
+        <h2 class="h-lg reveal" style="margin-bottom:18px" data-i18n="form_heading">Tell us what you are looking for</h2>
+        <p style="color:var(--muted);margin-bottom:32px">Speak with our Bali or Phuket advisors to arrange a private viewing.</p>
+        <div class="rule" style="padding:16px 0"><p class="label brass" style="margin-bottom:4px">Office</p><p>Sample address, Canggu, Bali</p></div>
+        <div class="rule" style="padding:16px 0;border-bottom:1px solid rgba(15,31,29,.15)"><p class="label brass" style="margin-bottom:4px">WhatsApp</p><p>Demo number</p></div>
+      </div>
+      <div id="form-home"></div>
+    </div>
+  </section>
+
+  <section id="closing">
+    <div class="media-fill" id="closing-media"><img data-media="hero" alt=""></div><div class="shade"></div>
+    <div class="in">
+      <p class="label" style="color:var(--sand);margin-bottom:18px">Concept visuals</p>
+      <h2 class="h-close" aria-label="Your view is waiting"><span class="cl-1" style="display:block">Your view</span><em class="cl-2" style="display:block">is waiting</em></h2>
+      <a class="btn btn-gold magnetic" data-wa href="#" target="_blank" rel="noopener noreferrer" style="margin-top:36px"><span class="label" data-i18n="cta_whatsapp">Talk on WhatsApp</span></a>
+    </div>
+  </section>
+</div>
+
+<!-- ================= DETAIL ================= -->
+<div id="view-detail" class="hidden"></div>
+
+<!-- ================= 404 ================= -->
+<div id="view-404" class="hidden v404">
+  <p class="label brass" style="margin-bottom:12px">Error 404</p>
+  <h1 class="h-xl" style="margin-bottom:20px">Page not <span class="ital">found</span></h1>
+  <p style="color:var(--muted);max-width:44ch;margin-bottom:32px">The residence you were looking for has moved or is no longer in this sample collection.</p>
+  <button class="btn btn-solid" data-go="#villas" style="align-self:flex-start"><span class="label">Back to villas</span></button>
+</div>
+
+<footer>
+  <div class="wordmark" id="wordmark">Harbor Villas</div>
+  <div class="links label">
+    <button data-go="#villas">Villas</button>
+    <button data-go="#areas">Areas</button>
+    <button data-go="#contact">Contact</button>
+    <button data-detail="cliff-line">Cliff Line Villa</button>
+    <button data-go-view="404">404</button>
+  </div>
+  <div class="meta">
+    <p>Sample project by <a class="link" id="celestl-link" href="https://celestl.com" target="_blank" rel="noopener noreferrer" style="color:var(--ivory)">Celestl</a></p>
+    <p>All listings and prices are fictional samples · sample rate, not live</p>
+    <p>Images: AI-generated concept visuals (placeholders)</p>
+  </div>
+</footer>
+
+<div class="mbar">
+  <a class="btn" data-wa href="#" target="_blank" rel="noopener noreferrer"><span class="label">WhatsApp</span></a>
+  <button class="btn btn-solid" data-go="#contact"><span class="label" data-i18n="enquire">Enquire</span></button>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
+<script>
+/* =====================================================================
+   CONFIG — change everything for a new client here (brand, number,
+   villas, prices, images, videos, text). Nothing else needs editing.
+   ===================================================================== */
+const CONFIG = {
+  brandName: 'Harbor Villas',
+  demoTag: 'Demo',
+  whatsappNumber: '15550100123',          // fictional demo number: replace with a real one
+  celestlUrl: 'https://celestl.com',      // replace with your site link
+  currencyRates: { USD: 1, THB: 33, IDR: 16500 },
+  currencyNote: 'sample rate, not live',
+  media: {
+    // Swap any URL below with your own photo (same ratio) or file in the same folder.
+    hero: 'https://lh3.googleusercontent.com/aida/ALJJyrCrY0k5eu20rN2U8z4fmGffxgHEaRfdrTRMSHm94mmHg679BX28iFhs1ZajJL4B5djnAm2ULNRaHd9IGfAxaA93CeQGuEj38mstn2Jv5KU196yfVDrn_QOOcrakA87f_6DxZI-f5zL4HIEvb3uUECkFucZQm6kVdmhVJsW8wHX9484ZRSMpQjRO4tza1V7IR092kwUlBEpKTmyafyvxQtgLMkECLZcwcJixRGl9SIc0_AK1vvE',
+    heroVideo: '',                         // e.g. 'media/hero.mp4' (muted loop). Empty = photo with slow zoom
+    pinned: 'https://lh3.googleusercontent.com/aida/ALJJyrC3ovgcvpYACYKvub7E-HRL4FoD_tUoePRWh7ZoaeHoJt-0mdwtmX-peL-C8F_EmQHaNDWoKzNG_YdRP0lhR60OpBJsWDLCL2oaz-iSc8FAQd7MsTac4WuJFk6SRUpEyns1l2ltGOQX4oaLIglUnC3SiCQKe1Madf5Xqj0hgo3MN-3wm8fh-o6bBrf0wZPXTXBq_eP1v8SMPJ_H_pL_MYNodbBvhIv5I8vRF6GU49h1c7mqTEWbQcg',
+    pinnedVideo: '',                       // e.g. 'media/walkthrough.mp4'
+    before: 'https://lh3.googleusercontent.com/aida/ALJJyrDPsH6tDiHzNgJFOaTaiUZJPyGq2qXKoyLUVDlG-8hOgtSIx9Ef2hsODuWk-YDYgvapDgkqiI0gn5oczLoD8b-nkPbdw0eosp6e68LVEpW-_fO3d17F0-HY1JeirNImXzUafJ0nEEkgzqNrsfutKoVJdHomqAht70rxiblvBSYXquBFNgtYRMTWpLTMMel2rB-RENGZfMsF_TU6cRnIzafLncwa5wS7MkAoMy_4c_Ha2sdJ0_FuOTAg5bdXTw',
+    after: 'https://lh3.googleusercontent.com/aida/ALJJyrDhZzUesVSaV9289UXebLB_-zdMJBSq_2Pjt91UBlqhruJC0zH42mvkJ7N-Ix9VwKyKbAXkqXtONA6eMWpL63l1A0RTZnMAv0U049Ur5BXJSg--wuq_5gbSYQ8ZPd-pGKnOpjn2CGNRB009N0ZmfEQ10siZoQiYMufhEPFj2F0NBEEtVtcYY978nvIpaM7ns7gWmMx-s9LUaiYK3S95aM_7A0s-5hnaqDyX5CxVk5W4gpj9fSDto44eBUyr',
+    living: 'https://lh3.googleusercontent.com/aida/ALJJyrBz8wvLMDD7_ET9s4kwPRlGg94E3ElggDg2dTlDVdvaTcF8dHkJ96wdx_cui6r79YNiHzY2DN9B9G-US3rckRVvI-ftNEuLRmF1x-ABaOhAsx0L-6MsFmAZ0dBIs6-ie3VMsBGnBIk3I9qclqNwEBPXkX81VYTtSktV6F81O78FHLCt9Dk1IEG1d3XMkAsA3zVnKFDECCoE2gaOB5CRAfopkFBxoBPoix-Ja0Cg340q84DuiSqsclpO',
+    master: 'https://lh3.googleusercontent.com/aida/ALJJyrAP99_NHuu2q8V8e3oy03kgylPsMvuUgsJ4TjnwyHAn667gavZutDDEIsTF1EAQ5NkmVkGRBESO1eRvtcUIfnlT82FO1hTlxYFhCfWIQmOquYBzlO6vDH0YCDVx3wZip5zMw2zl5SqgRHIpqbJtOlIKhyKm2tSu6PNdKESw7rqaTIISGep5K_u2D2LsCPiaAmpsU7qJy-66RHgLm5TjGXmkDo0fPkARqopxX1UQeEDzQAcUlyuwCgk4',
+    pool: 'https://lh3.googleusercontent.com/aida/ALJJyrAHRUgPd3raeSDZqQEjS-_emIJch2_BpBztQJjC10Jkg6SN9kMcPNhaXYZJ6TS7EiUwMqM2zyCmWL4A00Se0mtJ7dFkubU2gQd8rO1R-7X3hpXZxor5bihaACgcqeaaP9X2dt7WX4E9-AxfNAqFggIO799Uys2Sq8OyEqisfxS_DgJnoe6pnw2ss0Jsb6Q3U5gXfdZUnk3n77-yMb3BBivmiOSfFU3muVTSiW_gOZIlLk3PLLlU',
+    kitchen: 'https://lh3.googleusercontent.com/aida/ALJJyrBTeeT9xP8ryolrAG219pGYqIHJTBe9BWbkTRYB_77es65Umo4W3FVh0uKzalW1al1kZMqt3tCJAYcQ7-Pcb2ak-Fjjws_QPuIg5GbySB9vx3jqELbuQ7Px20BQZVNZGZZOnU2HRj3ImzYN9U_8tiBAXbAPVZnkYeKxzpEwCKGvmwsJBVmD6KTFw1StYW1gVxSENDCfzwLeTYg2EEA0d9FVHw9--UR_xIrW0JYNSetOVbD1AK-NwhJyJA',
+    bali: 'https://lh3.googleusercontent.com/aida/ALJJyrC3ovgcvpYACYKvub7E-HRL4FoD_tUoePRWh7ZoaeHoJt-0mdwtmX-peL-C8F_EmQHaNDWoKzNG_YdRP0lhR60OpBJsWDLCL2oaz-iSc8FAQd7MsTac4WuJFk6SRUpEyns1l2ltGOQX4oaLIglUnC3SiCQKe1Madf5Xqj0hgo3MN-3wm8fh-o6bBrf0wZPXTXBq_eP1v8SMPJ_H_pL_MYNodbBvhIv5I8vRF6GU49h1c7mqTEWbQcg',
+    phuket: 'https://lh3.googleusercontent.com/aida/ALJJyrBn8feV0v0YjXIMXOrGprzO2oMdY3fvl3ICEU71J6-V42M8emq893aJY1qefVI8V3p_Zkwl5tXAku7w05_hT2QLv0E6n98cR64UV5qCWYGEWkGpL6NCEh_-YQuBeNdgqVD2kBUYebf3sO6pAYDM2tSfEK3njOiPeFiTOuqriVp8YyJi4yCf-wA4W_bUKRiLmmuy_MZlXVUjF7swVuPlGDLjT2vmuLzYGT27IYNF43QQK7DN_7EX',
+    t_a: 'https://lh3.googleusercontent.com/aida/ALJJyrAtc9rMKV5i0Dc175N9SgjhTIrrnKC7K4rkDEmjpeYgiGZy4nz9dQ2wT5xGbT2Dede4BbbemE9oesfS9xXbTxyKHzgxfqk2d4CEXCCY7Nn7y8rQTZzW_oAgfOY9XHY7HXdLyc1Lv6Yui51o8v4PWpsQN1xyODlDOwFwgwSyJeHePDV0p1qmHSxjxWef4osn40lJeS4kGGEILRr0LO_45ykPc_aPNyFdG9P064B2PAAcZ-8I5hj5',
+    t_b: 'https://lh3.googleusercontent.com/aida/ALJJyrA8k3TAxZH2BMtORMbq0K7sSwsg0tjXaCMNvC0cBdTyDjrNMbn668NwAjrzErt5_TRQQlq553ZmacgJ3AkUlG0aPlqjIZfg6OOf3VzZ9vaB8Do3apGYuWdyaJf4kAgLajtM2c9e3sS0lUmK-ZEvf4t-wY2f6G6l8YYabBY52INWD12HVDxsNsmaeW9QetqV9MyHHzCri2Idnsh1JjnsiRmkV9ia9IcpX_dDnzc1ehuXVsxcYoA',
+    t1: 'https://lh3.googleusercontent.com/aida/ALJJyrAe-l4v9kaKik_FR8L7asR4_iAwIBKyocYpUp8rWabAnbbIGFq6qc_WM601X7bvr-ipIxLV5gLX8I2s2DuiciFUuAz58pMWwG55afOBKWcznR4arupttZ1lr_szsyMfF1O6RYF8l52QT2HNaXdK5eXTm032mW5HzQKG2TDbhMpY70Be6vuuzst_DoNeh2UEGs5_O9-EL8wFt0M-0Ne5mgPz3dHZu-pocXr4W3lSLs68387n8ivW18JFRBQ', t2: 'https://lh3.googleusercontent.com/aida/ALJJyrDG5T5sdRP3TeMOB4ag4_zZe4oXk7fRG2wWtYePjuzkeJa5c6fcuQlwVc5zWbYvihitK7npE_zb5n8YexJqIN-US8OtRhE-ouornJgZMLBpVtIFIVxCxgB_OYLZBLoZzjNQgYU9q4xlRryYfEBrF5dl6gxOlfvlax5YvntXB1-2jNtFl9cq1dpTyMVAy9d31nAbEyMOVOZa2LqOpXYuw_wddlw883hh5RjUw0Lxtnas0JJR5T4ph7zYL50', t3: 'https://lh3.googleusercontent.com/aida/ALJJyrCPqNesPUrcADzNZYZN7YpB4767bWUxKv8QyWOzDeFy8E3EzI9lXh91ukvflxmsX0VwWAvZcN7ZBDFHnsAy2Sk1JmbuJwDUita33UXkZ6353uQzOyf0mGd587ScytIILyo3Mf3yzuEaXJCAsNLmYj4Uvr-sC-1JPi8dbphTTOHfmwBwSejGk79u9tmt0FrYOs_Drse6OftRU4HpXe2eVZZed4Xakk2shSVfOyRX8JXUkavW8hhH-qYnsqQ'
+  },
+  villas: [
+    { id:'rice-field',   name:'Rice Field House',     area:'Canggu',   island:'Bali',   usd:420000,  beds:3, baths:3, sqm:260, land:480,  image:'https://lh3.googleusercontent.com/aida/ALJJyrBKmmj1mXoWGTCUhn5XqJqU8DGZITnzSZet1smNNn4yqf1MJHmFzfnnt7oPkRmEaPH0N1BwFJgRUu0GwngJzCfpIT2QdGIUSH3mtrld1bn4jtjggdssJi4v-X8_TO4vVh_mSKcy-i7ulzKiZswreU9PtlW0O8wtxSUBu7UrAupOAGLp_eztZ9jgDQK_m7gFdF7YW6zPMDKwli1LMW_fHbDTsmJh-sKf2-tkrqVb80kN5AvLR6TcQg', alt:'Rice Field House, Canggu' },
+    { id:'cliff-line',   name:'Cliff Line Villa',     area:'Uluwatu',  island:'Bali',   usd:890000,  beds:4, baths:4, sqm:380, land:600,  image:'https://lh3.googleusercontent.com/aida/ALJJyrC3ovgcvpYACYKvub7E-HRL4FoD_tUoePRWh7ZoaeHoJt-0mdwtmX-peL-C8F_EmQHaNDWoKzNG_YdRP0lhR60OpBJsWDLCL2oaz-iSc8FAQd7MsTac4WuJFk6SRUpEyns1l2ltGOQX4oaLIglUnC3SiCQKe1Madf5Xqj0hgo3MN-3wm8fh-o6bBrf0wZPXTXBq_eP1v8SMPJ_H_pL_MYNodbBvhIv5I8vRF6GU49h1c7mqTEWbQcg', alt:'Cliff Line Villa, Uluwatu' },
+    { id:'river-canopy', name:'River Canopy Retreat', area:'Ubud',     island:'Bali',   usd:365000,  beds:2, baths:2, sqm:190, land:520,  image:'https://lh3.googleusercontent.com/aida/ALJJyrA8k3TAxZH2BMtORMbq0K7sSwsg0tjXaCMNvC0cBdTyDjrNMbn668NwAjrzErt5_TRQQlq553ZmacgJ3AkUlG0aPlqjIZfg6OOf3VzZ9vaB8Do3apGYuWdyaJf4kAgLajtM2c9e3sS0lUmK-ZEvf4t-wY2f6G6l8YYabBY52INWD12HVDxsNsmaeW9QetqV9MyHHzCri2Idnsh1JjnsiRmkV9ia9IcpX_dDnzc1ehuXVsxcYoA', alt:'River Canopy Retreat, Ubud' },
+    { id:'andaman-view', name:'Andaman View Villa',   area:'Kamala',   island:'Phuket', usd:1150000, beds:5, baths:6, sqm:520, land:900,  image:'https://lh3.googleusercontent.com/aida/ALJJyrBn8feV0v0YjXIMXOrGprzO2oMdY3fvl3ICEU71J6-V42M8emq893aJY1qefVI8V3p_Zkwl5tXAku7w05_hT2QLv0E6n98cR64UV5qCWYGEWkGpL6NCEh_-YQuBeNdgqVD2kBUYebf3sO6pAYDM2tSfEK3njOiPeFiTOuqriVp8YyJi4yCf-wA4W_bUKRiLmmuy_MZlXVUjF7swVuPlGDLjT2vmuLzYGT27IYNF43QQK7DN_7EX', alt:'Andaman View Villa, Kamala' },
+    { id:'frangipani',   name:'Frangipani Courtyard', area:'Rawai',    island:'Phuket', usd:310000,  beds:3, baths:3, sqm:230, land:410,  image:'https://lh3.googleusercontent.com/aida/ALJJyrAtc9rMKV5i0Dc175N9SgjhTIrrnKC7K4rkDEmjpeYgiGZy4nz9dQ2wT5xGbT2Dede4BbbemE9oesfS9xXbTxyKHzgxfqk2d4CEXCCY7Nn7y8rQTZzW_oAgfOY9XHY7HXdLyc1Lv6Yui51o8v4PWpsQN1xyODlDOwFwgwSyJeHePDV0p1qmHSxjxWef4osn40lJeS4kGGEILRr0LO_45ykPc_aPNyFdG9P064B2PAAcZ-8I5hj5', alt:'Frangipani Courtyard, Rawai' },
+    { id:'lagoon',       name:'Lagoon Pavilion',      area:'Bang Tao', island:'Phuket', usd:640000,  beds:4, baths:4, sqm:340, land:700,  image:'https://lh3.googleusercontent.com/aida/ALJJyrAz8izDVsihvmRc7ABBoPHmlMDenfoZLFOWY_WX2fjq_SUvspoffwUBEv0UYn7v-ecqlxs25MUNj2rY_IGOJERSSrQ6zem9wSDwOTlf4GmasYYd6KZffXhgZeumb3NNHKlAI2w9ZMqIVWDcR2Ud0U0oN-EmQNFnl-q_cTuaoIuKs6JQt0jfk3oWe21IK1MguPdLhKma5DiCmQeNIE_seJ6oor7a5pn0GzmJAmkhgpYjLIML5utWXSV5Ug', alt:'Lagoon Pavilion, Bang Tao' }
+  ],
+  amenities: ['Private infinity pool','Chef-ready kitchen','Ocean-facing primary suite','Shaded dining terrace','Covered parking and EV charger','Smart home controls','Garden and outdoor shower','Caretaker quarters'],
+  i18n: {
+    en: {
+      nav_villas:'Villas', nav_areas:'Areas', nav_about:'About', nav_contact:'Contact',
+      hero_label:'Bali and Phuket', hero_line_1:'Villas that open', hero_line_2:'to the horizon',
+      hero_subtitle:'Hand-picked sample villas for living and investing.',
+      cta_whatsapp:'Talk on WhatsApp', cta_properties:'View properties',
+      intro_label:'A quieter way', fact_1:'sample villas', fact_2:'islands', fact_3:'currencies', fact_4:'languages',
+      villas_label:'Featured collection', villas_text:'Six sample villas selected for coastal light, proportion and privacy. Prices are fictional.', villas_heading:'Selected',
+      process_label:'Process', process_heading:'How it works',
+      form_heading:'Tell us what you are looking for',
+      f_name:'Name', f_phone:'Phone', f_email:'Email', f_budget:'Budget', f_interest:'Property interest', f_message:'Message', f_send:'Send enquiry',
+      f_ph_name:'Your full name', f_ph_msg:'Preferred dates, island or questions', f_err:'Please enter a valid email',
+      f_ok:'Thank you. This is a demo, so nothing was booked.', f_sending:'Sending…', enquire:'Enquire', sample_price:'Sample price', bed:'bed'
+    },
+    id: {
+      nav_villas:'Vila', nav_areas:'Area', nav_about:'Tentang', nav_contact:'Kontak',
+      hero_label:'Bali dan Phuket', hero_line_1:'Vila yang terbuka', hero_line_2:'ke cakrawala',
+      hero_subtitle:'Vila contoh pilihan untuk hunian dan investasi.',
+      cta_whatsapp:'Chat di WhatsApp', cta_properties:'Lihat properti',
+      intro_label:'Cara yang lebih tenang', fact_1:'vila contoh', fact_2:'pulau', fact_3:'mata uang', fact_4:'bahasa',
+      villas_label:'Koleksi pilihan', villas_text:'Enam vila contoh yang dipilih karena cahaya, proporsi, dan privasi. Harga hanya fiktif.', villas_heading:'Hunian',
+      process_label:'Proses', process_heading:'Cara kerja',
+      form_heading:'Beri tahu apa yang Anda cari',
+      f_name:'Nama', f_phone:'Telepon', f_email:'Email', f_budget:'Anggaran', f_interest:'Properti yang diminati', f_message:'Pesan', f_send:'Kirim pertanyaan',
+      f_ph_name:'Nama lengkap Anda', f_ph_msg:'Tanggal, pulau, atau pertanyaan', f_err:'Masukkan email yang valid',
+      f_ok:'Terima kasih. Ini hanya demo, jadi tidak ada yang dipesan.', f_sending:'Mengirim…', enquire:'Tanya', sample_price:'Harga contoh', bed:'kamar'
+    }
+  }
+};
+
+/* ============================ helpers ============================ */
+const $ = (s, r=document) => r.querySelector(s);
+const $$ = (s, r=document) => [...r.querySelectorAll(s)];
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const fine = matchMedia('(hover:hover) and (pointer:fine)').matches;
+let canAnim = false, lenis = null, ctx = null, view = 'home', lang = 'en', curr = 'USD', busy = false, firstBuild = true, lastDesktop = innerWidth >= 1024;
+const t = k => (CONFIG.i18n[lang] && CONFIG.i18n[lang][k]) || CONFIG.i18n.en[k] || k;
+const waUrl = name => `https://wa.me/${CONFIG.whatsappNumber}?text=` + encodeURIComponent(name ? `Hello ${CONFIG.brandName}, I would like to enquire about ${name}.` : `Hello ${CONFIG.brandName}, I would like to enquire about your sample villas.`);
+const fmtPrice = (usd, c=curr) => {
+  if (c === 'THB') return 'THB ' + Math.round(usd * CONFIG.currencyRates.THB).toLocaleString('en-US');
+  if (c === 'IDR') return 'IDR ' + (usd * CONFIG.currencyRates.IDR / 1e9).toFixed(1) + 'B';
+  return 'USD ' + usd.toLocaleString('en-US');
+};
+const villaById = id => CONFIG.villas.find(v => v.id === id) || CONFIG.villas[1];
+
+/* split text into masked chars / words */
+function splitEl(el, mode){
+  const txt = el.textContent.trim();
+  el.setAttribute('aria-label', txt);
+  el.innerHTML = txt.split(' ').map(w => `<span class="w" aria-hidden="true">${mode==='chars' ? [...w].map(c=>`<span class="ch">${c}</span>`).join('') : w}</span>`).join(' ');
+}
+function splitAll(){ $$('[data-split]').forEach(el => splitEl(el, el.dataset.split)); }
+function wordsFill(el){
+  const frag = document.createDocumentFragment();
+  [...el.childNodes].forEach(n => {
+    if (n.nodeType === 3) n.textContent.split(/(\s+)/).forEach(p => { if (!p) return; if (/^\s+$/.test(p)) frag.append(' '); else { const s = document.createElement('span'); s.className = 'fw'; s.textContent = p; frag.append(s); } });
+    else frag.append(n);
+  });
+  el.innerHTML = ''; el.append(frag);
+}
+
+/* ============================ media ============================ */
+function applyMedia(root=document){
+  $$('img[data-media]', root).forEach(img => { const u = CONFIG.media[img.dataset.media]; if (u && img.getAttribute('src') !== u) img.src = u; });
+  const mountVideo = (wrapId, src) => {
+    const wrap = $(wrapId); if (!wrap || !src || wrap.querySelector('video')) return;
+    const v = document.createElement('video'); v.src = src; v.muted = true; v.loop = true; v.autoplay = true; v.playsInline = true; v.setAttribute('playsinline',''); v.preload = 'metadata';
+    v.addEventListener('error', () => v.remove()); wrap.append(v); v.play && v.play().catch(()=>{});
+  };
+  mountVideo('#hero-media', CONFIG.media.heroVideo);
+  if (innerWidth >= 1024) mountVideo('#pinned-media', CONFIG.media.pinnedVideo);
+}
+
+/* ============================ renders ============================ */
+function bedsText(v){ return `${v.beds} ${t('bed')}`; }
+function cardHTML(v, i){
+  return `<button class="bcard" data-detail="${v.id}" data-cursor="View" aria-label="${v.name}, ${v.area}">
+    <div class="media-fill"><img loading="lazy" src="${v.image}" alt="${v.alt}"></div><div class="shade"></div>
+    <div class="tl"><span class="label" style="color:var(--brass-l)">${v.area} · ${v.island}</span></div>
+    <span class="num">0${i+1}</span>
+    <div class="bl"><div class="name">${v.name}</div>
+      <div class="meta"><span><small>${t('sample_price')}</small><span class="price" data-usd="${v.usd}">${fmtPrice(v.usd)}</span></span><span><small>&nbsp;</small>${bedsText(v)}</span></div></div>
+    <span class="enq magnetic label" data-i18n="enquire">${t('enquire')}</span>
+  </button>`;
+}
+function renderHome(){
+  $('#bento').innerHTML = CONFIG.villas.map(cardHTML).join('');
+  const f = CONFIG.villas[3];
+  $('#hero-card').innerHTML = `<img src="${f.image}" alt=""><span><span class="label" style="opacity:.8">Featured</span><b>${f.name}</b><span class="label price" data-usd="${f.usd}" style="color:var(--brass-l)">${fmtPrice(f.usd)}</span></span>`;
+  $('#hero-card').dataset.detail = f.id;
+  const places = ['Canggu','Uluwatu','Ubud','Kamala','Rawai','Bang Tao'];
+  const row = places.map(p => `<span>${p}</span><span class="sep">✦</span>`).join('');
+  $('#marquee').innerHTML = row + row + row + row;
+  renderForm($('#form-home'), 'home', null);
+  $('#rate-note').textContent = CONFIG.currencyNote;
+}
+function renderForm(box, p, selectedId){
+  const opts = CONFIG.villas.map(v => `<option value="${v.id}" ${v.id===selectedId?'selected':''}>${v.name} — ${v.area}</option>`).join('');
+  box.innerHTML = `<form class="form" novalidate data-prefix="${p}">
+    <div class="two"><label class="field"><span class="label" data-i18n="f_name">${t('f_name')}</span><input id="${p}-name" type="text" autocomplete="name" placeholder="${t('f_ph_name')}"></label>
+    <label class="field"><span class="label" data-i18n="f_phone">${t('f_phone')}</span><input id="${p}-phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+62 / +66"></label></div>
+    <div class="two"><label class="field" id="${p}-femail"><span class="label" data-i18n="f_email">${t('f_email')}</span><input id="${p}-email" type="email" inputmode="email" autocomplete="email" placeholder="you@domain.com"><span class="errmsg" role="alert" data-i18n="f_err">${t('f_err')}</span></label>
+    <label class="field"><span class="label" data-i18n="f_budget">${t('f_budget')}</span><select id="${p}-budget"><option>USD 300,000 – 500,000</option><option>USD 500,000 – 800,000</option><option>USD 800,000+</option></select></label></div>
+    <label class="field"><span class="label" data-i18n="f_interest">${t('f_interest')}</span><select id="${p}-interest">${opts}</select></label>
+    <label class="field"><span class="label" data-i18n="f_message">${t('f_message')}</span><textarea id="${p}-message" rows="3" placeholder="${t('f_ph_msg')}" style="resize:none"></textarea></label>
+    <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center"><button type="submit" class="btn btn-solid magnetic"><span class="label" data-i18n="f_send">${t('f_send')}</span></button>
+    <a class="btn magnetic" data-wa href="#" target="_blank" rel="noopener noreferrer"><span class="label" data-i18n="cta_whatsapp">${t('cta_whatsapp')}</span></a></div>
+    <p class="fstatus" role="status" data-i18n="f_ok">${t('f_ok')}</p></form>`;
+}
+function renderDetail(v){
+  const g = CONFIG.media, others = CONFIG.villas.filter(x => x.id !== v.id).slice(0,3);
+  $('#view-detail').innerHTML = `
+  <section class="d-hero"><div class="media-fill"><img class="d-img" src="${v.image}" alt="${v.alt}"></div><div class="shade"></div>
+    <div class="in"><div>
+      <div class="crumbs label"><button data-go-view="home">Home</button><span>/</span><button data-go="#villas">Villas</button><span>/</span><span>${v.name}</span></div>
+      <p class="label" style="color:var(--brass-l);margin-bottom:14px">${v.area} · ${v.island}</p>
+      <h1 class="d-title" data-split="chars" id="d-title">${v.name}</h1></div>
+      <div class="d-price"><span class="label" style="opacity:.85">${t('sample_price')} · ${CONFIG.currencyNote}</span><b class="price" data-usd="${v.usd}">${fmtPrice(v.usd)}</b></div></div></section>
+  <section class="section wrap"><div class="big-facts">
+    <div><b data-count="${v.beds}">${v.beds}</b><span class="label">Bedrooms</span></div>
+    <div><b data-count="${v.baths}">${v.baths}</b><span class="label">Bathrooms</span></div>
+    <div><b data-count="${v.sqm}">${v.sqm}</b><span class="label">sqm built</span></div>
+    <div><b data-count="${v.land}">${v.land}</b><span class="label">sqm land</span></div></div></section>
+  <div class="mosaic">
+    <div class="m"><img src="${v.image}" alt="${v.alt}"></div><div class="m"><img src="${g.pool}" alt="Pool"></div>
+    <div class="m"><img src="${g.living}" alt="Living"></div><div class="m"><img src="${g.master}" alt="Master suite"></div><div class="m"><img src="${g.kitchen}" alt="Kitchen"></div></div>
+  <section class="room"><div class="pic"><img src="${g.living}" alt="Living"></div><div class="reveal"><p class="label brass">01 · Living</p><h2 class="h-lg" style="margin:10px 0 16px">Open to the <span class="ital">garden</span></h2><p style="color:var(--muted);max-width:44ch">Limestone floors, teak joinery and sliding walls that dissolve the line between room and terrace. Sample copy.</p></div></section>
+  <section class="room"><div class="pic"><img src="${g.master}" alt="Master suite"></div><div class="reveal"><p class="label brass">02 · Master suite</p><h2 class="h-lg" style="margin:10px 0 16px">Slow <span class="ital">mornings</span></h2><p style="color:var(--muted);max-width:44ch">Ocean-facing, shaded by deep overhangs, with a stone bath and private terrace. Sample copy.</p></div></section>
+  <section class="room"><div class="pic"><img src="${g.kitchen}" alt="Kitchen"></div><div class="reveal"><p class="label brass">03 · Kitchen and dining</p><h2 class="h-lg" style="margin:10px 0 16px">Made for <span class="ital">long lunches</span></h2><p style="color:var(--muted);max-width:44ch">A chef-ready kitchen opening to a shaded dining terrace. Sample copy.</p></div></section>
+  <section class="detail-main rule"><div>
+      <p class="label brass" style="margin-bottom:12px">Overview</p>
+      <h2 class="h-lg reveal">${v.beds}-bedroom living in <span class="ital">${v.area}</span></h2>
+      <p class="reveal" style="margin-top:22px;max-width:56ch">A sample ${v.beds}-bedroom residence in ${v.area}, ${v.island}, with ${v.sqm} sqm of living space on ${v.land} sqm of land. Concept description for demo purposes; every detail on this page is fictional.</p>
+      <ul class="amen">${CONFIG.amenities.map(a=>`<li>${a}</li>`).join('')}</ul>
+      <div class="mapph"><span class="label brass">Location map · placeholder</span><div><h3 class="h-md">${v.area}, ${v.island}</h3><p style="color:var(--muted);margin-top:6px">Map goes here. Exact coordinates are shared on viewing confirmation.</p></div></div>
+    </div>
+    <aside class="aside" id="d-aside"><h3 class="h-md" style="margin-bottom:20px">Enquire about this villa</h3><div id="form-detail"></div></aside></section>
+  <section style="background:var(--ivory);padding-top:clamp(40px,6vw,80px)"><p class="label brass wrap" style="margin-bottom:16px">Similar villas</p><div class="similar">${others.map((o,i)=>cardHTML(o, CONFIG.villas.indexOf(o))).join('')}</div></section>
+  <div style="height:clamp(40px,6vw,80px)"></div>`;
+  renderForm($('#form-detail'), 'detail', v.id);
+}
+
+/* ============================ i18n + currency ============================ */
+function setLang(l){
+  lang = l; document.documentElement.lang = l;
+  $$('[data-i18n]').forEach(el => { const k = el.dataset.i18n; if (!el.hasAttribute('data-split')) el.textContent = t(k); });
+  $$('[data-split][data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); splitEl(el, el.dataset.split); });
+  $$('[data-toggle="lang"] button').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === l));
+  $$('input[id$="-name"]').forEach(i => i.placeholder = t('f_ph_name'));
+  $$('textarea[id$="-message"]').forEach(i => i.placeholder = t('f_ph_msg'));
+  renderHomeMeta();
+  canAnim && ScrollTrigger.refresh();
+}
+function renderHomeMeta(){
+  $$('.bcard').forEach(card => { const v = villaById(card.dataset.detail); const m = card.querySelectorAll('.meta > span'); if (m[0]) m[0].querySelector('small').textContent = t('sample_price'); if (m[1]) m[1].lastChild.textContent = bedsText(v); });
+}
+function setCurrency(c){
+  curr = c;
+  $$('.price').forEach(el => el.textContent = fmtPrice(Number(el.dataset.usd), c));
+  $$('[data-toggle="cur"] button').forEach(b => b.setAttribute('aria-pressed', b.dataset.cur === c));
+}
+function updateWa(){ $$('[data-wa]').forEach(a => a.href = waUrl(view === 'detail' ? currentVilla && currentVilla.name : null)); }
+let currentVilla = null;
+
+/* ============================ nav + menu ============================ */
+function updateNav(){
+  const nav = $('#nav'); nav.classList.toggle('solid', view === '404' || scrollY > 80);
+}
+function menu(open){
+  $('#menu').classList.toggle('open', open);
+  lenis && (open ? lenis.stop() : lenis.start());
+  document.body.style.overflow = open ? 'hidden' : '';
+}
+function scrollToHash(h){
+  const el = $(h); if (!el) return;
+  if (lenis) lenis.scrollTo(el, { offset: -70, duration: 1.4 }); else el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' });
+}
+function go(hash){
+  menu(false);
+  if (view === 'home') scrollToHash(hash); else navigateTo('home', null, hash);
+}
+
+/* ============================ navigation + transition ============================ */
+function swapView(v, id, hash){
+  view = v;
+  ['home','detail','404'].forEach(n => $('#view-' + n).classList.toggle('hidden', n !== v));
+  if (v === 'detail'){
+    currentVilla = villaById(id); renderDetail(currentVilla); applyMedia($('#view-detail'));
+    splitEl($('#d-title'), 'chars'); setCurrency(curr); setLang(lang);
+  }
+  updateWa(); updateNav();
+  scrollTo(0, 0); lenis && lenis.scrollTo(0, { immediate: true });
+  build();
+  if (hash) setTimeout(() => scrollToHash(hash), 60);
+}
+function navigateTo(v, id, hash){
+  if (busy) return; menu(false);
+  if (!canAnim){ swapView(v, id, hash); return; }
+  busy = true; firstBuild = false;
+  const cur = $('#curtain');
+  gsap.timeline({ onComplete: () => { busy = false; } })
+    .set(cur, { display:'flex', yPercent:100 })
+    .to(cur, { yPercent:0, duration:.7, ease:'power4.inOut' })
+    .add(() => swapView(v, id, hash))
+    .to(cur, { yPercent:-100, duration:.7, ease:'power4.inOut', delay:.2 })
+    .set(cur, { display:'none' });
+}
+
+/* ============================ animations ============================ */
+function initLibs(){
+  if (reduce || !window.gsap || !window.ScrollTrigger) return;
+  gsap.registerPlugin(ScrollTrigger); canAnim = true;
+  if (window.Lenis){
+    lenis = new Lenis({ lerp: .1, smoothWheel: true });
+    lenis.on('scroll', ScrollTrigger.update);
+    gsap.ticker.add(time => lenis.raf(time * 1000)); gsap.ticker.lagSmoothing(0);
+  }
+  if (fine) initCursor();
+}
+function initCursor(){
+  const c = $('#cursor'), label = c.querySelector('span');
+  document.body.classList.add('has-cursor');
+  const xTo = gsap.quickTo(c, 'x', { duration:.4, ease:'power3' }), yTo = gsap.quickTo(c, 'y', { duration:.4, ease:'power3' });
+  addEventListener('mousemove', e => { xTo(e.clientX); yTo(e.clientY); }, { passive:true });
+  document.addEventListener('mouseover', e => { const el = e.target.closest && e.target.closest('[data-cursor]'); c.classList.toggle('on', !!el); if (el) label.textContent = el.dataset.cursor; });
+}
+function initMagnetic(){
+  if (!canAnim || !fine) return;
+  $$('.magnetic').forEach(b => {
+    if (b._mag) return; b._mag = true;
+    const xTo = gsap.quickTo(b, 'x', { duration:.4, ease:'power3' }), yTo = gsap.quickTo(b, 'y', { duration:.4, ease:'power3' });
+    b.addEventListener('mousemove', e => { const r = b.getBoundingClientRect(); xTo((e.clientX - r.left - r.width/2) * .3); yTo((e.clientY - r.top - r.height/2) * .3); });
+    b.addEventListener('mouseleave', () => { xTo(0); yTo(0); });
+  });
+}
+function build(){
+  if (!canAnim) return;
+  if (ctx) ctx.revert();
+  const desktop = innerWidth >= 1024, intro = firstBuild ? 0.15 : 0.35;
+  ctx = gsap.context(() => {
+    const root = '#view-' + view;
+    $$(root + ' .reveal').forEach(el => gsap.from(el, { y:40, opacity:0, duration:.9, ease:'power3.out', delay:parseFloat(el.dataset.d||0), scrollTrigger:{ trigger:el, start:'top 90%', once:true } }));
+    $$(root + ' [data-count]').forEach(el => { const n = Number(el.dataset.count), o = { v:0 }; gsap.to(o, { v:n, duration:1.6, ease:'power2.out', snap:{ v:1 }, onUpdate:() => el.textContent = o.v, scrollTrigger:{ trigger:el, start:'top 90%', once:true } }); });
+    $$(root + ' .bcard').forEach(card => {
+      gsap.fromTo(card, { clipPath:'inset(0% 0% 100% 0%)' }, { clipPath:'inset(0% 0% 0% 0%)', duration:1.3, ease:'power4.inOut', clearProps:'clipPath', scrollTrigger:{ trigger:card, start:'top 90%', once:true } });
+      gsap.fromTo(card.querySelector('img'), { yPercent:-5 }, { yPercent:5, ease:'none', scrollTrigger:{ trigger:card, start:'top bottom', end:'bottom top', scrub:true } });
+    });
+    if (view === 'home') homeAnims(desktop, intro);
+    if (view === 'detail') detailAnims(desktop, intro);
+    initMagnetic();
+  });
+  ScrollTrigger.refresh();
+}
+function homeAnims(desktop, d){
+  const tl = gsap.timeline({ delay: d });
+  tl.from('.hero-img', { scale:1.2, duration:2.4, ease:'power3.out' }, 0)
+    .from('#top .ch', { yPercent:115, duration:1.1, ease:'power4.out', stagger:.025 }, .1)
+    .from('#top .hero-fade', { y:30, opacity:0, duration:.9, ease:'power3.out', stagger:.12 }, .7);
+  gsap.to('.hero-img', { yPercent:12, ease:'none', scrollTrigger:{ trigger:'#top', start:'top top', end:'bottom top', scrub:true } });
+  gsap.to('.ht-1', { xPercent:-6, ease:'none', scrollTrigger:{ trigger:'#top', start:'top top', end:'bottom top', scrub:true } });
+  gsap.to('.ht-2', { xPercent:6, ease:'none', scrollTrigger:{ trigger:'#top', start:'top top', end:'bottom top', scrub:true } });
+  const st = $('#statement-text'); if (!st.dataset.done){ wordsFill(st); st.dataset.done = 1; }
+  gsap.fromTo('#statement .fw, #statement .inline-img', { opacity:.14 }, { opacity:1, stagger:.08, ease:'none', scrollTrigger:{ trigger:'#statement-text', start:'top 80%', end:'bottom 50%', scrub:true } });
+  gsap.fromTo('#villas-title', { xPercent:6 }, { xPercent:-22, ease:'none', scrollTrigger:{ trigger:'#villas', start:'top bottom', end:'bottom top', scrub:true } });
+  if (desktop){
+    const p = gsap.timeline({ scrollTrigger:{ trigger:'#pinned', start:'top top', end:'+=130%', pin:true, scrub:1 } });
+    p.fromTo('#pinned-frame', { clipPath:'inset(16% 24% 16% 24%)' }, { clipPath:'inset(0% 0% 0% 0%)', ease:'none' }, 0)
+     .fromTo('#pinned-frame img, #pinned-frame video', { scale:1.35 }, { scale:1, ease:'none' }, 0)
+     .from('.pin-text > *', { opacity:0, y:50, stagger:.15, ease:'power2.out' }, .45);
+    const track = $('#inside-track'), dist = () => track.scrollWidth - innerWidth;
+    gsap.to(track, { x:() => -dist(), ease:'none', scrollTrigger:{ trigger:'#inside', start:'top top', end:() => '+=' + dist(), pin:true, scrub:1, invalidateOnRefresh:true } });
+  } else {
+    gsap.from('.pin-text > *', { opacity:0, y:40, stagger:.15, scrollTrigger:{ trigger:'#pinned', start:'top 70%', once:true } });
+  }
+  $$('#areas h3 .ch').length && gsap.from('#areas .ch', { yPercent:110, duration:1.1, ease:'power4.out', stagger:.04, scrollTrigger:{ trigger:'#areas', start:'top 70%', once:true } });
+  gsap.fromTo('#closing .media-fill img', { yPercent:-6, scale:1.1 }, { yPercent:6, scale:1, ease:'none', scrollTrigger:{ trigger:'#closing', start:'top bottom', end:'bottom top', scrub:true } });
+  gsap.from('#closing .cl-1, #closing .cl-2', { yPercent:40, opacity:0, duration:1.2, ease:'power4.out', stagger:.15, scrollTrigger:{ trigger:'#closing', start:'top 60%', once:true } });
+  gsap.from('#wordmark', { yPercent:60, opacity:0, duration:1.2, ease:'power4.out', scrollTrigger:{ trigger:'#wordmark', start:'top 100%', once:true } });
+}
+function detailAnims(desktop, d){
+  const tl = gsap.timeline({ delay: d });
+  tl.from('.d-img', { scale:1.2, duration:2.2, ease:'power3.out' }, 0).from('#d-title .ch', { yPercent:115, duration:1.1, ease:'power4.out', stagger:.03 }, .1)
+    .from('.d-hero .label, .d-price', { y:24, opacity:0, duration:.9, stagger:.1, ease:'power3.out' }, .6);
+  gsap.to('.d-img', { yPercent:12, ease:'none', scrollTrigger:{ trigger:'.d-hero', start:'top top', end:'bottom top', scrub:true } });
+  $$('.mosaic .m').forEach(m => { gsap.fromTo(m, { clipPath:'inset(100% 0% 0% 0%)' }, { clipPath:'inset(0% 0% 0% 0%)', duration:1.2, ease:'power4.inOut', clearProps:'clipPath', scrollTrigger:{ trigger:m, start:'top 90%', once:true } }); gsap.fromTo(m.querySelector('img'), { yPercent:-5 }, { yPercent:5, ease:'none', scrollTrigger:{ trigger:m, start:'top bottom', end:'bottom top', scrub:true } }); });
+  $$('.room .pic').forEach(m => { gsap.fromTo(m, { clipPath:'inset(0% 100% 0% 0%)' }, { clipPath:'inset(0% 0% 0% 0%)', duration:1.3, ease:'power4.inOut', clearProps:'clipPath', scrollTrigger:{ trigger:m, start:'top 85%', once:true } }); gsap.fromTo(m.querySelector('img'), { yPercent:-5 }, { yPercent:5, ease:'none', scrollTrigger:{ trigger:m, start:'top bottom', end:'bottom top', scrub:true } }); });
+}
+
+/* ============================ events ============================ */
+document.addEventListener('click', e => {
+  const q = s => e.target.closest(s); let el;
+  if ((el = q('[data-menu]'))) return menu(el.dataset.menu === 'open');
+  if ((el = q('[data-lang]'))) return setLang(el.dataset.lang);
+  if ((el = q('[data-cur]'))) return setCurrency(el.dataset.cur);
+  if ((el = q('[data-detail]'))) return navigateTo('detail', el.dataset.detail);
+  if ((el = q('[data-go-view]'))) return navigateTo(el.dataset.goView);
+  if ((el = q('[data-go]'))) { e.preventDefault(); return go(el.dataset.go); }
+});
+document.addEventListener('submit', e => {
+  const f = e.target.closest('form[data-prefix]'); if (!f) return; e.preventDefault();
+  const p = f.dataset.prefix, em = $('#' + p + '-email'), box = $('#' + p + '-femail'), ok = f.querySelector('.fstatus'), btn = f.querySelector('button[type=submit] span');
+  const valid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em.value.trim());
+  box.classList.toggle('err', !valid); ok.classList.remove('show');
+  if (!valid) { em.focus(); return; }
+  btn.textContent = t('f_sending');
+  setTimeout(() => { btn.textContent = t('f_send'); ok.classList.add('show'); f.reset(); }, 500);   // demo: nothing is sent
+});
+document.addEventListener('input', e => {
+  if (e.target.matches('#ba input')) { const v = Number(e.target.value); $('#ba .before').style.clipPath = `inset(0 ${100 - v}% 0 0)`; $('#ba .handle').style.left = v + '%'; }
+});
+addEventListener('scroll', updateNav, { passive:true });
+addEventListener('keydown', e => { if (e.key === 'Escape') menu(false); });
+let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { const d = innerWidth >= 1024; if (d !== lastDesktop){ lastDesktop = d; build(); } }, 250); });
+
+/* ============================ init ============================ */
+function startSite(){
+  initLibs();
+  $('#brand-name').textContent = CONFIG.brandName; $('#demo-tag').textContent = CONFIG.demoTag; $('#celestl-link').href = CONFIG.celestlUrl;
+  renderHome(); applyMedia(); splitAll(); setCurrency(curr); updateWa(); updateNav();
+  const done = () => { const p = $('#preloader'); p.classList.add('done'); setTimeout(() => p.remove(), 1100); build(); firstBuild = false; };
+  if (reduce || !canAnim) { $('#preloader') && $('#preloader').remove(); build(); return; }
+  const n = $('#pl-n'), bar = $('#pl-bar'), o = { v:0 };
+  gsap.to(o, { v:100, duration:1.0, ease:'power2.inOut', onUpdate:() => { n.textContent = Math.round(o.v); bar.style.transform = `scaleX(${o.v/100})`; }, onComplete:done });
+}
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', startSite); else startSite();
+</script>
+</body>
+</html>
